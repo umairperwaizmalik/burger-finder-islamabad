@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Islamabad Burger Finder</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #212121;
+      color: #ececec;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid #2f2f2f;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #212121;
+    }
+
+    header .icon { font-size: 22px; }
+
+    header h1 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #ececec;
+    }
+
+    header span {
+      font-size: 12px;
+      color: #8e8ea0;
+      margin-left: 2px;
+    }
+
+    #chat-window {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 0;
+      scroll-behavior: smooth;
+    }
+
+    #chat-window::-webkit-scrollbar { width: 6px; }
+    #chat-window::-webkit-scrollbar-thumb { background: #3f3f3f; border-radius: 3px; }
+
+    .message-row {
+      display: flex;
+      padding: 6px 20%;
+      gap: 12px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .message-row.user { flex-direction: row-reverse; }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .message-row.bot .avatar { background: #10a37f; }
+    .message-row.user .avatar { background: #5436da; }
+
+    .bubble {
+      max-width: 680px;
+      line-height: 1.65;
+      font-size: 14.5px;
+    }
+
+    .message-row.user .bubble {
+      background: #2f2f2f;
+      padding: 10px 16px;
+      border-radius: 18px 18px 4px 18px;
+      color: #ececec;
+    }
+
+    .message-row.bot .bubble {
+      color: #ececec;
+      padding: 4px 0;
+    }
+
+    .bubble .restaurant-card {
+      background: #2a2a2a;
+      border: 1px solid #3a3a3a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 8px 0;
+      transition: border-color 0.2s;
+    }
+
+    .bubble .restaurant-card:hover { border-color: #10a37f; }
+
+    .restaurant-card .name {
+      font-weight: 600;
+      font-size: 15px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .restaurant-card .meta {
+      font-size: 12.5px;
+      color: #8e8ea0;
+      margin-bottom: 6px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .restaurant-card .meta span { display: flex; align-items: center; gap: 4px; }
+
+    .stars { color: #f4a015; }
+
+    .restaurant-card .review {
+      font-size: 13.5px;
+      color: #c5c5c5;
+      border-top: 1px solid #3a3a3a;
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+
+    .restaurant-card .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .tag {
+      background: #1a3a2a;
+      color: #10a37f;
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    /* Welcome / suggestions */
+    #welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px 20px;
+      text-align: center;
+    }
+
+    #welcome .logo { font-size: 48px; margin-bottom: 16px; }
+
+    #welcome h2 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    #welcome p {
+      color: #8e8ea0;
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .suggestions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 560px;
+      width: 100%;
+    }
+
+    .suggestion-btn {
+      background: #2a2a2a;
+      border: 1px solid #3a3a3a;
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #c5c5c5;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      line-height: 1.4;
+    }
+
+    .suggestion-btn:hover {
+      background: #333;
+      border-color: #10a37f;
+      color: #fff;
+    }
+
+    .suggestion-btn .emoji { display: block; font-size: 18px; margin-bottom: 4px; }
+
+    /* Input area */
+    #input-area {
+      padding: 16px 20%;
+      background: #212121;
+      border-top: 1px solid #2f2f2f;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: flex-end;
+      background: #2f2f2f;
+      border: 1px solid #3f3f3f;
+      border-radius: 14px;
+      padding: 10px 14px;
+      gap: 10px;
+      transition: border-color 0.2s;
+    }
+
+    .input-box:focus-within { border-color: #10a37f; }
+
+    #user-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: #ececec;
+      font-size: 14.5px;
+      font-family: inherit;
+      resize: none;
+      max-height: 140px;
+      line-height: 1.5;
+    }
+
+    #user-input::placeholder { color: #6b6b7a; }
+
+    #send-btn {
+      background: #10a37f;
+      border: none;
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    #send-btn:hover { background: #0d8f6e; }
+    #send-btn:disabled { background: #3a3a3a; cursor: default; }
+
+    #send-btn svg { width: 16px; height: 16px; fill: #fff; }
+
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 8px 0;
+      align-items: center;
+    }
+
+    .typing-indicator span {
+      width: 7px;
+      height: 7px;
+      background: #8e8ea0;
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+
+    @media (max-width: 768px) {
+      .message-row { padding: 6px 12px; }
+      #input-area { padding: 12px; }
+      .suggestions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="icon">🍔</div>
+  <h1>Islamabad Burger Finder</h1>
+  <span>— your local food guide</span>
+</header>
+
+<div id="chat-window">
+  <div id="welcome">
+    <div class="logo">🍔</div>
+    <h2>Find the best burgers in Islamabad</h2>
+    <p>Ask me anything about burger joints, reviews, locations, and more.</p>
+    <div class="suggestions">
+      <button class="suggestion-btn" onclick="ask(this.dataset.q)" data-q="What are the top burger places in Islamabad?">
+        <span class="emoji">🏆</span>Top burger places in Islamabad
+      </button>
+      <button class="suggestion-btn" onclick="ask(this.dataset.q)" data-q="Best burgers in F-7?">
+        <span class="emoji">📍</span>Best burgers in F-7
+      </button>
+      <button class="suggestion-btn" onclick="ask(this.dataset.q)" data-q="Show me chicken burger options">
+        <span class="emoji">🐔</span>Chicken burger options
+      </button>
+      <button class="suggestion-btn" onclick="ask(this.dataset.q)" data-q="What are the cheapest burger deals?">
+        <span class="emoji">💸</span>Cheapest burger deals
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="input-area">
+  <div class="input-box">
+    <textarea id="user-input" rows="1" placeholder="Ask about burgers in Islamabad…"></textarea>
+    <button id="send-btn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+// ─── Mock Data ───────────────────────────────────────────────────────────────
+const restaurants = [
+  {
+    id: 1,
+    name: "Brodburger",
+    location: "F-7 Markaz",
+    area: "f7",
+    rating: 4.7,
+    priceRange: "Rs 700–1400",
+    specialties: ["Classic Smash Burger", "Double Stack", "BBQ Bacon Burger"],
+    burgerTypes: ["beef", "chicken", "smash"],
+    review: "Hands-down the best smash burgers in the city. Thin crispy patties with perfectly caramelized edges. The Double Stack with their house sauce is legendary.",
+    tags: ["Smash Burger", "Best in City", "Must Try"]
+  },
+  {
+    id: 2,
+    name: "Burger Lab",
+    location: "Blue Area & F-10",
+    area: "blue area,f10",
+    rating: 4.5,
+    priceRange: "Rs 900–1800",
+    specialties: ["Lab Burger", "Truffle Fries", "Crispy Chicken"],
+    burgerTypes: ["beef", "chicken", "gourmet"],
+    review: "Consistently great quality. The Lab Burger with truffle mayo is a must. Slightly pricier but worth every rupee for the premium ingredients.",
+    tags: ["Gourmet", "Truffle", "Premium"]
+  },
+  {
+    id: 3,
+    name: "Johnny & Jugnu",
+    location: "F-7 & Blue Area",
+    area: "f7,blue area",
+    rating: 4.4,
+    priceRange: "Rs 600–1200",
+    specialties: ["Jugnu Burger", "Crispy Chicken Stack", "Fries Platter"],
+    burgerTypes: ["beef", "chicken", "crispy"],
+    review: "A fan favorite across the city. The Jugnu Burger has a unique spice mix that sets it apart. Great value, fast service, and consistent taste.",
+    tags: ["Popular", "Value for Money", "Spicy Option"]
+  },
+  {
+    id: 4,
+    name: "The Burger Joint",
+    location: "DHA Phase 2",
+    area: "dha",
+    rating: 4.3,
+    priceRange: "Rs 800–1500",
+    specialties: ["Wagyu Burger", "Mushroom Swiss", "Loaded Fries"],
+    burgerTypes: ["beef", "wagyu", "gourmet"],
+    review: "DHA's finest. Their Wagyu patty burger is a splurge but absolutely divine. The mushroom-swiss combo is a classic done right.",
+    tags: ["Wagyu", "Upscale", "DHA Favorite"]
+  },
+  {
+    id: 5,
+    name: "Cuckoo's Den",
+    location: "F-6 Super Market",
+    area: "f6",
+    rating: 4.2,
+    priceRange: "Rs 500–1000",
+    specialties: ["Classic Beef Burger", "Chicken Club", "Jalapeño Popper Burger"],
+    burgerTypes: ["beef", "chicken", "spicy"],
+    review: "A cozy spot with solid burgers and great ambiance. The Jalapeño Popper Burger packs a punch. Perfect for a casual evening out in F-6.",
+    tags: ["Cozy Ambiance", "Spicy", "F-6 Gem"]
+  },
+  {
+    id: 6,
+    name: "Rehmat-e-Shereen",
+    location: "Jinnah Super & F-7",
+    area: "f7,jinnah super",
+    rating: 4.0,
+    priceRange: "Rs 300–700",
+    specialties: ["Desi Burger", "Chicken Tikka Burger", "Seekh Burger"],
+    burgerTypes: ["chicken", "desi", "tikka"],
+    review: "The OG desi burger experience. Their Chicken Tikka Burger with chutney and raita is uniquely Pakistani and absolutely delicious. Budget-friendly.",
+    tags: ["Budget-Friendly", "Desi Style", "Local Favorite"]
+  },
+  {
+    id: 7,
+    name: "Stackd",
+    location: "Gulberg Greens",
+    area: "gulberg",
+    rating: 4.6,
+    priceRange: "Rs 900–1700",
+    specialties: ["Triple Stack", "Pulled Chicken Burger", "Signature Sauce Burger"],
+    burgerTypes: ["beef", "chicken", "smash", "stacked"],
+    review: "Gulberg's rising star. Stackd has mastered the art of stacking — their Triple Stack with crispy onions and jalapeños is absolutely outrageous in the best way.",
+    tags: ["New Favorite", "Stacked Burgers", "Gulberg"]
+  },
+  {
+    id: 8,
+    name: "Cheeseburger Co.",
+    location: "I-8 Markaz",
+    area: "i8",
+    rating: 4.1,
+    priceRange: "Rs 500–1100",
+    specialties: ["Classic Cheeseburger", "Double Cheese", "Grilled Chicken Burger"],
+    burgerTypes: ["beef", "chicken", "cheese"],
+    review: "No frills, just great cheeseburgers. The Classic Double Cheese is a perfect representation of what a burger should be — simple, hearty, and satisfying.",
+    tags: ["Classic", "Cheese Lovers", "I-8"]
+  },
+  {
+    id: 9,
+    name: "Munchies",
+    location: "F-10 Markaz",
+    area: "f10",
+    rating: 4.2,
+    priceRange: "Rs 600–1200",
+    specialties: ["Zinger Burger", "Beef Crunch Burger", "Garlic Butter Burger"],
+    burgerTypes: ["chicken", "beef", "crispy", "zinger"],
+    review: "A go-to for crispy fried chicken burgers. The Zinger is rivals any fast food chain — juicy inside, perfectly crunchy outside. The garlic butter variation is addictive.",
+    tags: ["Crispy Chicken", "Zinger", "F-10"]
+  },
+  {
+    id: 10,
+    name: "7Up Burgers",
+    location: "Sector G-9",
+    area: "g9",
+    rating: 3.9,
+    priceRange: "Rs 250–600",
+    specialties: ["Budget Beef Burger", "Chicken Patty Burger", "Combo Meals"],
+    burgerTypes: ["beef", "chicken", "budget"],
+    review: "The best budget option in town. Don't expect gourmet, but for the price you get a satisfying, tasty burger that hits the spot. Great combo deals.",
+    tags: ["Budget King", "Affordable", "G-9"]
+  },
+  {
+    id: 11,
+    name: "Butcher's Block",
+    location: "F-7/3",
+    area: "f7",
+    rating: 4.5,
+    priceRange: "Rs 1100–2200",
+    specialties: ["Prime Beef Burger", "Black Angus Stack", "Smoked Jalapeño Burger"],
+    burgerTypes: ["beef", "angus", "premium", "gourmet"],
+    review: "Premium cuts, premium experience. Butcher's Block sources quality beef and it shows in every bite. The Black Angus Stack with aged cheddar is worth the splurge.",
+    tags: ["Premium Beef", "Angus", "Upscale Dining"]
+  },
+  {
+    id: 12,
+    name: "Crispy & Co.",
+    location: "DHA & F-8",
+    area: "dha,f8",
+    rating: 4.3,
+    priceRange: "Rs 700–1300",
+    specialties: ["Fried Chicken Burger", "Nashville Hot Chicken", "Coleslaw Crunch Burger"],
+    burgerTypes: ["chicken", "crispy", "fried", "nashville"],
+    review: "Chicken burger specialists. Their Nashville Hot Chicken Burger brings real heat — not for the faint-hearted. The coleslaw cuts through the spice perfectly.",
+    tags: ["Chicken Specialist", "Nashville Hot", "Spicy"]
+  },
+  {
+    id: 13,
+    name: "Flames Grill & Burger",
+    location: "Blue Area",
+    area: "blue area",
+    rating: 4.0,
+    priceRange: "Rs 550–1100",
+    specialties: ["Flame-Grilled Beef Burger", "BBQ Chicken Burger", "Smoky Double"],
+    burgerTypes: ["beef", "chicken", "bbq", "grilled"],
+    review: "Love the smoky char on their flame-grilled burgers. The BBQ Chicken burger with caramelized onions is a standout. Good for a business lunch in Blue Area.",
+    tags: ["Flame Grilled", "BBQ", "Business Lunch"]
+  },
+  {
+    id: 14,
+    name: "Bun Maska",
+    location: "Saddar & I-10",
+    area: "saddar,i10",
+    rating: 3.8,
+    priceRange: "Rs 200–500",
+    specialties: ["Street Style Burger", "Desi Chicken Burger", "Egg Burger"],
+    burgerTypes: ["chicken", "beef", "desi", "street", "budget"],
+    review: "Old-school street burger vibes. The egg burger is a nostalgic Islamabad classic. Great for a quick bite on the go without hurting the wallet.",
+    tags: ["Street Food", "Nostalgic", "Budget"]
+  },
+  {
+    id: 15,
+    name: "Kolachi Grill",
+    location: "Centaurus Mall, F-8",
+    area: "f8,centaurus",
+    rating: 4.1,
+    priceRange: "Rs 800–1500",
+    specialties: ["Desi BBQ Burger", "Seekh Kebab Burger", "Grilled Mutton Burger"],
+    burgerTypes: ["beef", "mutton", "desi", "bbq", "seekh"],
+    review: "Unique Pakistani-fusion burgers. Their Seekh Kebab Burger is a revelation — seekh kebab patty with mint chutney and fresh paratha bun. Very creative.",
+    tags: ["Fusion", "Desi BBQ", "Unique Concept"]
+  }
+];
+
+// ─── Response Engine ──────────────────────────────────────────────────────────
+function getResponse(input) {
+  const q = input.toLowerCase();
+
+  // Specific restaurant lookup
+  for (const r of restaurants) {
+    if (q.includes(r.name.toLowerCase())) {
+      return buildSingle(r, `Here's what I know about <strong>${r.name}</strong>:`);
+    }
+  }
+
+  // Area lookups
+  const areaMap = {
+    "f-7": "f7", "f7": "f7", "f 7": "f7",
+    "f-6": "f6", "f6": "f6",
+    "f-8": "f8", "f8": "f8",
+    "f-10": "f10", "f10": "f10",
+    "blue area": "blue area",
+    "dha": "dha",
+    "gulberg": "gulberg",
+    "i-8": "i8", "i8": "i8",
+    "g-9": "g9", "g9": "g9",
+    "i-10": "i10", "i10": "i10",
+    "saddar": "saddar",
+    "centaurus": "centaurus"
+  };
+
+  for (const [keyword, areaKey] of Object.entries(areaMap)) {
+    if (q.includes(keyword)) {
+      const results = restaurants.filter(r => r.area.includes(areaKey));
+      if (results.length) {
+        return buildList(results.sort((a, b) => b.rating - a.rating),
+          `🗺️ Here are burger spots in <strong>${keyword.toUpperCase()}</strong>:`);
+      }
+    }
+  }
+
+  // Burger type lookups
+  if (/chicken/i.test(q)) {
+    const results = restaurants.filter(r => r.burgerTypes.includes("chicken"))
+      .sort((a, b) => b.rating - a.rating);
+    return buildList(results, "🐔 Here are the best <strong>chicken burger</strong> options in Islamabad:");
+  }
+
+  if (/beef/i.test(q)) {
+    const results = restaurants.filter(r => r.burgerTypes.includes("beef"))
+      .sort((a, b) => b.rating - a.rating);
+    return buildList(results.slice(0, 5), "🥩 Top-rated <strong>beef burger</strong> spots:");
+  }
+
+  if (/smash/i.test(q)) {
+    const results = restaurants.filter(r => r.burgerTypes.includes("smash"));
+    return buildList(results, "💥 <strong>Smash burger</strong> specialists:");
+  }
+
+  if (/desi|tikka|seekh|pakistani/i.test(q)) {
+    const results = restaurants.filter(r => r.burgerTypes.includes("desi") || r.burgerTypes.includes("seekh") || r.burgerTypes.includes("tikka"));
+    return buildList(results, "🇵🇰 <strong>Desi-style burgers</strong> you need to try:");
+  }
+
+  if (/budget|cheap|affordable|cheap|inexpensive|low.?price/i.test(q)) {
+    const results = restaurants.filter(r => r.burgerTypes.includes("budget") || r.priceRange.match(/Rs [1-6]\d{2}/))
+      .sort((a, b) => a.priceRange.localeCompare(b.priceRange));
+    return buildList(results.slice(0, 5), "💸 <strong>Budget-friendly burger deals</strong> in Islamabad:");
+  }
+
+  if (/premium|gourmet|upscale|fancy|best quality/i.test(q)) {
+    const results = restaurants.filter(r => r.burgerTypes.includes("gourmet") || r.burgerTypes.includes("wagyu") || r.burgerTypes.includes("angus"))
+      .sort((a, b) => b.rating - a.rating);
+    return buildList(results, "⭐ <strong>Premium & gourmet burger</strong> experiences:");
+  }
+
+  if (/spicy|hot|jalapeño|nashville/i.test(q)) {
+    const results = restaurants.filter(r => r.burgerTypes.includes("spicy") || r.burgerTypes.includes("nashville") ||
+      r.tags.some(t => t.toLowerCase().includes("spicy") || t.toLowerCase().includes("hot")));
+    return buildList(results, "🌶️ <strong>Spicy burger</strong> spots for heat-seekers:");
+  }
+
+  if (/top|best|recommend|popular|favorite|favourite|greatest/i.test(q)) {
+    const top = [...restaurants].sort((a, b) => b.rating - a.rating).slice(0, 6);
+    return buildList(top, "🏆 <strong>Top-rated burger spots</strong> in Islamabad:");
+  }
+
+  if (/list|all|every|show all/i.test(q)) {
+    return buildList(restaurants.sort((a, b) => b.rating - a.rating),
+      `📋 All <strong>${restaurants.length} burger restaurants</strong> in our database:`);
+  }
+
+  if (/review|rating|rated/i.test(q)) {
+    const top = [...restaurants].sort((a, b) => b.rating - a.rating).slice(0, 5);
+    return buildList(top, "⭐ <strong>Highest-rated</strong> burger restaurants by customer reviews:");
+  }
+
+  if (/hello|hi|hey|how are|what can/i.test(q)) {
+    return `<p>Hey there! 👋 I'm your Islamabad Burger Guide. I can help you find:</p>
+    <ul style="margin-top:10px;padding-left:18px;line-height:2;">
+      <li>Top-rated burger spots in Islamabad</li>
+      <li>Burgers by area (F-7, Blue Area, DHA, Gulberg…)</li>
+      <li>Chicken, beef, desi, or gourmet burgers</li>
+      <li>Budget-friendly or premium options</li>
+      <li>Reviews for specific restaurants</li>
+    </ul>
+    <p style="margin-top:10px;color:#8e8ea0;font-size:13px;">Just ask in plain English — like "best smash burgers" or "cheap burgers near me".</p>`;
+  }
+
+  // Fallback
+  const random = [...restaurants].sort(() => Math.random() - 0.5).slice(0, 3);
+  return `<p style="margin-bottom:12px">I didn't quite catch that 🤔 — but here are some popular picks you might enjoy:</p>` + buildCards(random);
+}
+
+// ─── Card Builders ────────────────────────────────────────────────────────────
+function stars(rating) {
+  const full = Math.floor(rating);
+  const half = rating % 1 >= 0.5 ? 1 : 0;
+  return "★".repeat(full) + (half ? "½" : "") + "☆".repeat(5 - full - half);
+}
+
+function buildCard(r) {
+  return `<div class="restaurant-card">
+    <div class="name">${r.name}</div>
+    <div class="meta">
+      <span>📍 ${r.location}</span>
+      <span class="stars">${stars(r.rating)}</span>
+      <span style="color:#ececec;font-weight:600">${r.rating}/5</span>
+      <span>💰 ${r.priceRange}</span>
+    </div>
+    <div class="review">${r.review}</div>
+    <div class="tags">${r.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+  </div>`;
+}
+
+function buildCards(list) {
+  return list.map(buildCard).join("");
+}
+
+function buildList(list, heading) {
+  return `<p style="margin-bottom:12px">${heading}</p>` + buildCards(list);
+}
+
+function buildSingle(r, heading) {
+  return `<p style="margin-bottom:12px">${heading}</p>` + buildCard(r);
+}
+
+// ─── Chat Logic ───────────────────────────────────────────────────────────────
+const chatWindow = document.getElementById("chat-window");
+const input = document.getElementById("user-input");
+const sendBtn = document.getElementById("send-btn");
+let welcomeShown = true;
+
+function hideWelcome() {
+  if (welcomeShown) {
+    document.getElementById("welcome").style.display = "none";
+    welcomeShown = false;
+  }
+}
+
+function appendMessage(role, html) {
+  const row = document.createElement("div");
+  row.className = `message-row ${role}`;
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "bot" ? "🍔" : "👤";
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.innerHTML = html;
+
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+  chatWindow.appendChild(row);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function showTyping() {
+  const row = document.createElement("div");
+  row.className = "message-row bot";
+  row.id = "typing-row";
+  row.innerHTML = `
+    <div class="avatar">🍔</div>
+    <div class="bubble">
+      <div class="typing-indicator">
+        <span></span><span></span><span></span>
+      </div>
+    </div>`;
+  chatWindow.appendChild(row);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById("typing-row");
+  if (t) t.remove();
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  hideWelcome();
+  appendMessage("user", `<p>${text}</p>`);
+  input.value = "";
+  input.style.height = "auto";
+  sendBtn.disabled = true;
+
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    const resp = getResponse(text);
+    appendMessage("bot", resp);
+    sendBtn.disabled = false;
+    input.focus();
+  }, 700 + Math.random() * 400);
+}
+
+function ask(q) {
+  input.value = q;
+  sendMessage();
+}
+
+// Auto-resize textarea
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 140) + "px";
+});
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+</script>
+</body>
+</html>
