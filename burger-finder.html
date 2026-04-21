@@ -13,31 +13,104 @@
       color: #ececec;
       height: 100vh;
       display: flex;
+      overflow: hidden;
+    }
+
+    /* ── Sidebar ── */
+    #sidebar {
+      width: 260px;
+      background: #171717;
+      display: flex;
       flex-direction: column;
+      border-right: 1px solid #2a2a2a;
+      flex-shrink: 0;
+    }
+
+    #new-chat-btn {
+      margin: 12px 12px 8px;
+      padding: 9px 14px;
+      background: none;
+      border: 1px solid #3a3a3a;
+      border-radius: 8px;
+      color: #ececec;
+      font-size: 13.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s;
+    }
+
+    #new-chat-btn:hover { background: #242424; border-color: #10a37f; color: #fff; }
+
+    #sidebar-label {
+      padding: 10px 16px 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    #conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px 12px;
+    }
+
+    #conv-list::-webkit-scrollbar { width: 4px; }
+    #conv-list::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+    .conv-item {
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #aaa;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+      transition: background 0.15s, color 0.15s;
+      min-width: 0;
+    }
+
+    .conv-item:hover { background: #242424; color: #ececec; }
+    .conv-item.active { background: #2a2a2a; color: #fff; }
+
+    .conv-item .ci-icon { font-size: 13px; flex-shrink: 0; opacity: 0.65; }
+
+    .conv-item .ci-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    /* ── Main area ── */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
     }
 
     header {
-      padding: 16px 24px;
-      border-bottom: 1px solid #2f2f2f;
+      padding: 13px 24px;
+      border-bottom: 1px solid #2a2a2a;
       display: flex;
       align-items: center;
       gap: 10px;
       background: #212121;
+      flex-shrink: 0;
     }
 
-    header .icon { font-size: 22px; }
-
-    header h1 {
-      font-size: 17px;
-      font-weight: 600;
-      color: #ececec;
-    }
-
-    header span {
-      font-size: 12px;
-      color: #8e8ea0;
-      margin-left: 2px;
-    }
+    header .icon { font-size: 20px; }
+    header h1 { font-size: 15.5px; font-weight: 600; color: #ececec; }
+    header span { font-size: 12px; color: #666; }
 
     #chat-window {
       flex: 1;
@@ -47,16 +120,16 @@
     }
 
     #chat-window::-webkit-scrollbar { width: 6px; }
-    #chat-window::-webkit-scrollbar-thumb { background: #3f3f3f; border-radius: 3px; }
+    #chat-window::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 3px; }
 
     .message-row {
       display: flex;
-      padding: 6px 20%;
+      padding: 6px 18%;
       gap: 12px;
       animation: fadeIn 0.2s ease;
     }
 
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
     .message-row.user { flex-direction: row-reverse; }
 
@@ -88,14 +161,11 @@
       color: #ececec;
     }
 
-    .message-row.bot .bubble {
-      color: #ececec;
-      padding: 4px 0;
-    }
+    .message-row.bot .bubble { color: #ececec; padding: 4px 0; }
 
     .bubble .restaurant-card {
-      background: #2a2a2a;
-      border: 1px solid #3a3a3a;
+      background: #252525;
+      border: 1px solid #363636;
       border-radius: 12px;
       padding: 14px 16px;
       margin: 8px 0;
@@ -104,12 +174,7 @@
 
     .bubble .restaurant-card:hover { border-color: #10a37f; }
 
-    .restaurant-card .name {
-      font-weight: 600;
-      font-size: 15px;
-      color: #fff;
-      margin-bottom: 4px;
-    }
+    .restaurant-card .name { font-weight: 600; font-size: 15px; color: #fff; margin-bottom: 4px; }
 
     .restaurant-card .meta {
       font-size: 12.5px;
@@ -121,23 +186,17 @@
     }
 
     .restaurant-card .meta span { display: flex; align-items: center; gap: 4px; }
-
     .stars { color: #f4a015; }
 
     .restaurant-card .review {
       font-size: 13.5px;
-      color: #c5c5c5;
-      border-top: 1px solid #3a3a3a;
+      color: #bbb;
+      border-top: 1px solid #363636;
       padding-top: 8px;
       margin-top: 6px;
     }
 
-    .restaurant-card .tags {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
+    .restaurant-card .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 
     .tag {
       background: #1a3a2a;
@@ -148,7 +207,7 @@
       font-weight: 500;
     }
 
-    /* Welcome / suggestions */
+    /* Welcome */
     #welcome {
       display: flex;
       flex-direction: column;
@@ -158,61 +217,48 @@
       text-align: center;
     }
 
-    #welcome .logo { font-size: 48px; margin-bottom: 16px; }
-
-    #welcome h2 {
-      font-size: 22px;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    #welcome p {
-      color: #8e8ea0;
-      font-size: 14px;
-      margin-bottom: 28px;
-    }
+    #welcome .logo { font-size: 46px; margin-bottom: 16px; }
+    #welcome h2 { font-size: 21px; font-weight: 600; margin-bottom: 8px; }
+    #welcome p { color: #777; font-size: 14px; margin-bottom: 28px; }
 
     .suggestions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      max-width: 560px;
+      max-width: 520px;
       width: 100%;
     }
 
     .suggestion-btn {
-      background: #2a2a2a;
-      border: 1px solid #3a3a3a;
+      background: #252525;
+      border: 1px solid #363636;
       border-radius: 10px;
       padding: 12px 14px;
-      color: #c5c5c5;
+      color: #bbb;
       font-size: 13px;
+      font-family: inherit;
       text-align: left;
       cursor: pointer;
       transition: all 0.2s;
       line-height: 1.4;
     }
 
-    .suggestion-btn:hover {
-      background: #333;
-      border-color: #10a37f;
-      color: #fff;
-    }
+    .suggestion-btn:hover { background: #2e2e2e; border-color: #10a37f; color: #fff; }
+    .suggestion-btn .emoji { display: block; font-size: 17px; margin-bottom: 4px; }
 
-    .suggestion-btn .emoji { display: block; font-size: 18px; margin-bottom: 4px; }
-
-    /* Input area */
+    /* Input */
     #input-area {
-      padding: 16px 20%;
+      padding: 14px 18%;
       background: #212121;
-      border-top: 1px solid #2f2f2f;
+      border-top: 1px solid #2a2a2a;
+      flex-shrink: 0;
     }
 
     .input-box {
       display: flex;
       align-items: flex-end;
       background: #2f2f2f;
-      border: 1px solid #3f3f3f;
+      border: 1px solid #3a3a3a;
       border-radius: 14px;
       padding: 10px 14px;
       gap: 10px;
@@ -234,7 +280,7 @@
       line-height: 1.5;
     }
 
-    #user-input::placeholder { color: #6b6b7a; }
+    #user-input::placeholder { color: #555; }
 
     #send-btn {
       background: #10a37f;
@@ -251,21 +297,14 @@
     }
 
     #send-btn:hover { background: #0d8f6e; }
-    #send-btn:disabled { background: #3a3a3a; cursor: default; }
-
+    #send-btn:disabled { background: #333; cursor: default; }
     #send-btn svg { width: 16px; height: 16px; fill: #fff; }
 
-    .typing-indicator {
-      display: flex;
-      gap: 4px;
-      padding: 8px 0;
-      align-items: center;
-    }
+    .typing-indicator { display: flex; gap: 4px; padding: 8px 0; align-items: center; }
 
     .typing-indicator span {
-      width: 7px;
-      height: 7px;
-      background: #8e8ea0;
+      width: 7px; height: 7px;
+      background: #666;
       border-radius: 50%;
       animation: bounce 1.2s infinite;
     }
@@ -279,6 +318,7 @@
     }
 
     @media (max-width: 768px) {
+      #sidebar { display: none; }
       .message-row { padding: 6px 12px; }
       #input-area { padding: 12px; }
       .suggestions { grid-template-columns: 1fr; }
@@ -287,221 +327,156 @@
 </head>
 <body>
 
-<header>
-  <div class="icon">🍔</div>
-  <h1>Islamabad Burger Finder</h1>
-  <span>— your local food guide</span>
-</header>
+<!-- Sidebar -->
+<div id="sidebar">
+  <button id="new-chat-btn" onclick="newConversation()">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    New Chat
+  </button>
+  <div id="sidebar-label">Recent</div>
+  <div id="conv-list"></div>
+</div>
 
-<div id="chat-window">
-  <div id="welcome">
-    <div class="logo">🍔</div>
-    <h2>Find the best burgers in Islamabad</h2>
-    <p>Ask me anything about burger joints, reviews, locations, and more.</p>
-    <div class="suggestions">
-      <button class="suggestion-btn" onclick="ask(this.dataset.q)" data-q="What are the top burger places in Islamabad?">
-        <span class="emoji">🏆</span>Top burger places in Islamabad
-      </button>
-      <button class="suggestion-btn" onclick="ask(this.dataset.q)" data-q="Best burgers in F-7?">
-        <span class="emoji">📍</span>Best burgers in F-7
-      </button>
-      <button class="suggestion-btn" onclick="ask(this.dataset.q)" data-q="Show me chicken burger options">
-        <span class="emoji">🐔</span>Chicken burger options
-      </button>
-      <button class="suggestion-btn" onclick="ask(this.dataset.q)" data-q="What are the cheapest burger deals?">
-        <span class="emoji">💸</span>Cheapest burger deals
+<!-- Main -->
+<div id="main">
+  <header>
+    <div class="icon">🍔</div>
+    <h1>Islamabad Burger Finder</h1>
+    <span>— your local food guide</span>
+  </header>
+
+  <div id="chat-window"></div>
+
+  <div id="input-area">
+    <div class="input-box">
+      <textarea id="user-input" rows="1" placeholder="Ask about burgers in Islamabad…"></textarea>
+      <button id="send-btn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
       </button>
     </div>
   </div>
 </div>
 
-<div id="input-area">
-  <div class="input-box">
-    <textarea id="user-input" rows="1" placeholder="Ask about burgers in Islamabad…"></textarea>
-    <button id="send-btn" onclick="sendMessage()">
-      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-    </button>
-  </div>
-</div>
-
 <script>
-// ─── Mock Data ───────────────────────────────────────────────────────────────
+// ─── Mock Data ────────────────────────────────────────────────────────────────
 const restaurants = [
   {
-    id: 1,
-    name: "Brodburger",
-    location: "F-7 Markaz",
-    area: "f7",
-    rating: 4.7,
-    priceRange: "Rs 700–1400",
+    id: 1, name: "Brodburger", location: "F-7 Markaz", area: "f7",
+    rating: 4.7, priceRange: "Rs 700–1400",
     specialties: ["Classic Smash Burger", "Double Stack", "BBQ Bacon Burger"],
     burgerTypes: ["beef", "chicken", "smash"],
     review: "Hands-down the best smash burgers in the city. Thin crispy patties with perfectly caramelized edges. The Double Stack with their house sauce is legendary.",
     tags: ["Smash Burger", "Best in City", "Must Try"]
   },
   {
-    id: 2,
-    name: "Burger Lab",
-    location: "Blue Area & F-10",
-    area: "blue area,f10",
-    rating: 4.5,
-    priceRange: "Rs 900–1800",
+    id: 2, name: "Burger Lab", location: "Blue Area & F-10", area: "blue area,f10",
+    rating: 4.5, priceRange: "Rs 900–1800",
     specialties: ["Lab Burger", "Truffle Fries", "Crispy Chicken"],
     burgerTypes: ["beef", "chicken", "gourmet"],
     review: "Consistently great quality. The Lab Burger with truffle mayo is a must. Slightly pricier but worth every rupee for the premium ingredients.",
     tags: ["Gourmet", "Truffle", "Premium"]
   },
   {
-    id: 3,
-    name: "Johnny & Jugnu",
-    location: "F-7 & Blue Area",
-    area: "f7,blue area",
-    rating: 4.4,
-    priceRange: "Rs 600–1200",
+    id: 3, name: "Johnny & Jugnu", location: "F-7 & Blue Area", area: "f7,blue area",
+    rating: 4.4, priceRange: "Rs 600–1200",
     specialties: ["Jugnu Burger", "Crispy Chicken Stack", "Fries Platter"],
     burgerTypes: ["beef", "chicken", "crispy"],
     review: "A fan favorite across the city. The Jugnu Burger has a unique spice mix that sets it apart. Great value, fast service, and consistent taste.",
     tags: ["Popular", "Value for Money", "Spicy Option"]
   },
   {
-    id: 4,
-    name: "The Burger Joint",
-    location: "DHA Phase 2",
-    area: "dha",
-    rating: 4.3,
-    priceRange: "Rs 800–1500",
+    id: 4, name: "The Burger Joint", location: "DHA Phase 2", area: "dha",
+    rating: 4.3, priceRange: "Rs 800–1500",
     specialties: ["Wagyu Burger", "Mushroom Swiss", "Loaded Fries"],
     burgerTypes: ["beef", "wagyu", "gourmet"],
     review: "DHA's finest. Their Wagyu patty burger is a splurge but absolutely divine. The mushroom-swiss combo is a classic done right.",
     tags: ["Wagyu", "Upscale", "DHA Favorite"]
   },
   {
-    id: 5,
-    name: "Cuckoo's Den",
-    location: "F-6 Super Market",
-    area: "f6",
-    rating: 4.2,
-    priceRange: "Rs 500–1000",
+    id: 5, name: "Cuckoo's Den", location: "F-6 Super Market", area: "f6",
+    rating: 4.2, priceRange: "Rs 500–1000",
     specialties: ["Classic Beef Burger", "Chicken Club", "Jalapeño Popper Burger"],
     burgerTypes: ["beef", "chicken", "spicy"],
     review: "A cozy spot with solid burgers and great ambiance. The Jalapeño Popper Burger packs a punch. Perfect for a casual evening out in F-6.",
     tags: ["Cozy Ambiance", "Spicy", "F-6 Gem"]
   },
   {
-    id: 6,
-    name: "Rehmat-e-Shereen",
-    location: "Jinnah Super & F-7",
-    area: "f7,jinnah super",
-    rating: 4.0,
-    priceRange: "Rs 300–700",
+    id: 6, name: "Rehmat-e-Shereen", location: "Jinnah Super & F-7", area: "f7,jinnah super",
+    rating: 4.0, priceRange: "Rs 300–700",
     specialties: ["Desi Burger", "Chicken Tikka Burger", "Seekh Burger"],
     burgerTypes: ["chicken", "desi", "tikka"],
     review: "The OG desi burger experience. Their Chicken Tikka Burger with chutney and raita is uniquely Pakistani and absolutely delicious. Budget-friendly.",
     tags: ["Budget-Friendly", "Desi Style", "Local Favorite"]
   },
   {
-    id: 7,
-    name: "Stackd",
-    location: "Gulberg Greens",
-    area: "gulberg",
-    rating: 4.6,
-    priceRange: "Rs 900–1700",
+    id: 7, name: "Stackd", location: "Gulberg Greens", area: "gulberg",
+    rating: 4.6, priceRange: "Rs 900–1700",
     specialties: ["Triple Stack", "Pulled Chicken Burger", "Signature Sauce Burger"],
     burgerTypes: ["beef", "chicken", "smash", "stacked"],
     review: "Gulberg's rising star. Stackd has mastered the art of stacking — their Triple Stack with crispy onions and jalapeños is absolutely outrageous in the best way.",
     tags: ["New Favorite", "Stacked Burgers", "Gulberg"]
   },
   {
-    id: 8,
-    name: "Cheeseburger Co.",
-    location: "I-8 Markaz",
-    area: "i8",
-    rating: 4.1,
-    priceRange: "Rs 500–1100",
+    id: 8, name: "Cheeseburger Co.", location: "I-8 Markaz", area: "i8",
+    rating: 4.1, priceRange: "Rs 500–1100",
     specialties: ["Classic Cheeseburger", "Double Cheese", "Grilled Chicken Burger"],
     burgerTypes: ["beef", "chicken", "cheese"],
     review: "No frills, just great cheeseburgers. The Classic Double Cheese is a perfect representation of what a burger should be — simple, hearty, and satisfying.",
     tags: ["Classic", "Cheese Lovers", "I-8"]
   },
   {
-    id: 9,
-    name: "Munchies",
-    location: "F-10 Markaz",
-    area: "f10",
-    rating: 4.2,
-    priceRange: "Rs 600–1200",
+    id: 9, name: "Munchies", location: "F-10 Markaz", area: "f10",
+    rating: 4.2, priceRange: "Rs 600–1200",
     specialties: ["Zinger Burger", "Beef Crunch Burger", "Garlic Butter Burger"],
     burgerTypes: ["chicken", "beef", "crispy", "zinger"],
-    review: "A go-to for crispy fried chicken burgers. The Zinger is rivals any fast food chain — juicy inside, perfectly crunchy outside. The garlic butter variation is addictive.",
+    review: "A go-to for crispy fried chicken burgers. The Zinger rivals any fast food chain — juicy inside, perfectly crunchy outside. The garlic butter variation is addictive.",
     tags: ["Crispy Chicken", "Zinger", "F-10"]
   },
   {
-    id: 10,
-    name: "7Up Burgers",
-    location: "Sector G-9",
-    area: "g9",
-    rating: 3.9,
-    priceRange: "Rs 250–600",
+    id: 10, name: "7Up Burgers", location: "Sector G-9", area: "g9",
+    rating: 3.9, priceRange: "Rs 250–600",
     specialties: ["Budget Beef Burger", "Chicken Patty Burger", "Combo Meals"],
     burgerTypes: ["beef", "chicken", "budget"],
     review: "The best budget option in town. Don't expect gourmet, but for the price you get a satisfying, tasty burger that hits the spot. Great combo deals.",
     tags: ["Budget King", "Affordable", "G-9"]
   },
   {
-    id: 11,
-    name: "Butcher's Block",
-    location: "F-7/3",
-    area: "f7",
-    rating: 4.5,
-    priceRange: "Rs 1100–2200",
+    id: 11, name: "Butcher's Block", location: "F-7/3", area: "f7",
+    rating: 4.5, priceRange: "Rs 1100–2200",
     specialties: ["Prime Beef Burger", "Black Angus Stack", "Smoked Jalapeño Burger"],
     burgerTypes: ["beef", "angus", "premium", "gourmet"],
     review: "Premium cuts, premium experience. Butcher's Block sources quality beef and it shows in every bite. The Black Angus Stack with aged cheddar is worth the splurge.",
     tags: ["Premium Beef", "Angus", "Upscale Dining"]
   },
   {
-    id: 12,
-    name: "Crispy & Co.",
-    location: "DHA & F-8",
-    area: "dha,f8",
-    rating: 4.3,
-    priceRange: "Rs 700–1300",
+    id: 12, name: "Crispy & Co.", location: "DHA & F-8", area: "dha,f8",
+    rating: 4.3, priceRange: "Rs 700–1300",
     specialties: ["Fried Chicken Burger", "Nashville Hot Chicken", "Coleslaw Crunch Burger"],
     burgerTypes: ["chicken", "crispy", "fried", "nashville"],
     review: "Chicken burger specialists. Their Nashville Hot Chicken Burger brings real heat — not for the faint-hearted. The coleslaw cuts through the spice perfectly.",
     tags: ["Chicken Specialist", "Nashville Hot", "Spicy"]
   },
   {
-    id: 13,
-    name: "Flames Grill & Burger",
-    location: "Blue Area",
-    area: "blue area",
-    rating: 4.0,
-    priceRange: "Rs 550–1100",
+    id: 13, name: "Flames Grill & Burger", location: "Blue Area", area: "blue area",
+    rating: 4.0, priceRange: "Rs 550–1100",
     specialties: ["Flame-Grilled Beef Burger", "BBQ Chicken Burger", "Smoky Double"],
     burgerTypes: ["beef", "chicken", "bbq", "grilled"],
     review: "Love the smoky char on their flame-grilled burgers. The BBQ Chicken burger with caramelized onions is a standout. Good for a business lunch in Blue Area.",
     tags: ["Flame Grilled", "BBQ", "Business Lunch"]
   },
   {
-    id: 14,
-    name: "Bun Maska",
-    location: "Saddar & I-10",
-    area: "saddar,i10",
-    rating: 3.8,
-    priceRange: "Rs 200–500",
+    id: 14, name: "Bun Maska", location: "Saddar & I-10", area: "saddar,i10",
+    rating: 3.8, priceRange: "Rs 200–500",
     specialties: ["Street Style Burger", "Desi Chicken Burger", "Egg Burger"],
     burgerTypes: ["chicken", "beef", "desi", "street", "budget"],
     review: "Old-school street burger vibes. The egg burger is a nostalgic Islamabad classic. Great for a quick bite on the go without hurting the wallet.",
     tags: ["Street Food", "Nostalgic", "Budget"]
   },
   {
-    id: 15,
-    name: "Kolachi Grill",
-    location: "Centaurus Mall, F-8",
-    area: "f8,centaurus",
-    rating: 4.1,
-    priceRange: "Rs 800–1500",
+    id: 15, name: "Kolachi Grill", location: "Centaurus Mall, F-8", area: "f8,centaurus",
+    rating: 4.1, priceRange: "Rs 800–1500",
     specialties: ["Desi BBQ Burger", "Seekh Kebab Burger", "Grilled Mutton Burger"],
     burgerTypes: ["beef", "mutton", "desi", "bbq", "seekh"],
     review: "Unique Pakistani-fusion burgers. Their Seekh Kebab Burger is a revelation — seekh kebab patty with mint chutney and fresh paratha bun. Very creative.",
@@ -513,110 +488,89 @@ const restaurants = [
 function getResponse(input) {
   const q = input.toLowerCase();
 
-  // Specific restaurant lookup
   for (const r of restaurants) {
     if (q.includes(r.name.toLowerCase())) {
       return buildSingle(r, `Here's what I know about <strong>${r.name}</strong>:`);
     }
   }
 
-  // Area lookups
   const areaMap = {
-    "f-7": "f7", "f7": "f7", "f 7": "f7",
-    "f-6": "f6", "f6": "f6",
-    "f-8": "f8", "f8": "f8",
-    "f-10": "f10", "f10": "f10",
-    "blue area": "blue area",
-    "dha": "dha",
-    "gulberg": "gulberg",
-    "i-8": "i8", "i8": "i8",
-    "g-9": "g9", "g9": "g9",
-    "i-10": "i10", "i10": "i10",
-    "saddar": "saddar",
-    "centaurus": "centaurus"
+    "f-7":"f7","f7":"f7","f 7":"f7",
+    "f-6":"f6","f6":"f6",
+    "f-8":"f8","f8":"f8",
+    "f-10":"f10","f10":"f10",
+    "blue area":"blue area",
+    "dha":"dha","gulberg":"gulberg",
+    "i-8":"i8","i8":"i8",
+    "g-9":"g9","g9":"g9",
+    "i-10":"i10","i10":"i10",
+    "saddar":"saddar","centaurus":"centaurus"
   };
 
   for (const [keyword, areaKey] of Object.entries(areaMap)) {
     if (q.includes(keyword)) {
       const results = restaurants.filter(r => r.area.includes(areaKey));
       if (results.length) {
-        return buildList(results.sort((a, b) => b.rating - a.rating),
-          `🗺️ Here are burger spots in <strong>${keyword.toUpperCase()}</strong>:`);
+        return buildList(results.sort((a,b) => b.rating - a.rating),
+          `🗺️ Burger spots in <strong>${keyword.toUpperCase()}</strong>:`);
       }
     }
   }
 
-  // Burger type lookups
   if (/chicken/i.test(q)) {
-    const results = restaurants.filter(r => r.burgerTypes.includes("chicken"))
-      .sort((a, b) => b.rating - a.rating);
-    return buildList(results, "🐔 Here are the best <strong>chicken burger</strong> options in Islamabad:");
+    return buildList(restaurants.filter(r => r.burgerTypes.includes("chicken")).sort((a,b) => b.rating - a.rating),
+      "🐔 Best <strong>chicken burger</strong> options in Islamabad:");
   }
-
   if (/beef/i.test(q)) {
-    const results = restaurants.filter(r => r.burgerTypes.includes("beef"))
-      .sort((a, b) => b.rating - a.rating);
-    return buildList(results.slice(0, 5), "🥩 Top-rated <strong>beef burger</strong> spots:");
+    return buildList(restaurants.filter(r => r.burgerTypes.includes("beef")).sort((a,b) => b.rating - a.rating).slice(0,5),
+      "🥩 Top-rated <strong>beef burger</strong> spots:");
   }
-
   if (/smash/i.test(q)) {
-    const results = restaurants.filter(r => r.burgerTypes.includes("smash"));
-    return buildList(results, "💥 <strong>Smash burger</strong> specialists:");
+    return buildList(restaurants.filter(r => r.burgerTypes.includes("smash")),
+      "💥 <strong>Smash burger</strong> specialists:");
   }
-
   if (/desi|tikka|seekh|pakistani/i.test(q)) {
-    const results = restaurants.filter(r => r.burgerTypes.includes("desi") || r.burgerTypes.includes("seekh") || r.burgerTypes.includes("tikka"));
-    return buildList(results, "🇵🇰 <strong>Desi-style burgers</strong> you need to try:");
+    return buildList(restaurants.filter(r => r.burgerTypes.includes("desi") || r.burgerTypes.includes("seekh") || r.burgerTypes.includes("tikka")),
+      "🇵🇰 <strong>Desi-style burgers</strong> you need to try:");
   }
-
-  if (/budget|cheap|affordable|cheap|inexpensive|low.?price/i.test(q)) {
-    const results = restaurants.filter(r => r.burgerTypes.includes("budget") || r.priceRange.match(/Rs [1-6]\d{2}/))
-      .sort((a, b) => a.priceRange.localeCompare(b.priceRange));
-    return buildList(results.slice(0, 5), "💸 <strong>Budget-friendly burger deals</strong> in Islamabad:");
+  if (/budget|cheap|affordable|inexpensive|low.?price/i.test(q)) {
+    return buildList(restaurants.filter(r => r.burgerTypes.includes("budget") || r.priceRange.match(/Rs [1-6]\d{2}/)).sort((a,b) => a.priceRange.localeCompare(b.priceRange)).slice(0,5),
+      "💸 <strong>Budget-friendly burger deals</strong> in Islamabad:");
   }
-
   if (/premium|gourmet|upscale|fancy|best quality/i.test(q)) {
-    const results = restaurants.filter(r => r.burgerTypes.includes("gourmet") || r.burgerTypes.includes("wagyu") || r.burgerTypes.includes("angus"))
-      .sort((a, b) => b.rating - a.rating);
-    return buildList(results, "⭐ <strong>Premium & gourmet burger</strong> experiences:");
+    return buildList(restaurants.filter(r => r.burgerTypes.includes("gourmet") || r.burgerTypes.includes("wagyu") || r.burgerTypes.includes("angus")).sort((a,b) => b.rating - a.rating),
+      "⭐ <strong>Premium & gourmet</strong> burger experiences:");
   }
-
-  if (/spicy|hot|jalapeño|nashville/i.test(q)) {
-    const results = restaurants.filter(r => r.burgerTypes.includes("spicy") || r.burgerTypes.includes("nashville") ||
-      r.tags.some(t => t.toLowerCase().includes("spicy") || t.toLowerCase().includes("hot")));
-    return buildList(results, "🌶️ <strong>Spicy burger</strong> spots for heat-seekers:");
+  if (/spicy|hot|jalape|nashville/i.test(q)) {
+    return buildList(restaurants.filter(r => r.burgerTypes.includes("spicy") || r.burgerTypes.includes("nashville") || r.tags.some(t => /spicy|hot/i.test(t))),
+      "🌶️ <strong>Spicy burger</strong> spots for heat-seekers:");
   }
-
   if (/top|best|recommend|popular|favorite|favourite|greatest/i.test(q)) {
-    const top = [...restaurants].sort((a, b) => b.rating - a.rating).slice(0, 6);
-    return buildList(top, "🏆 <strong>Top-rated burger spots</strong> in Islamabad:");
+    return buildList([...restaurants].sort((a,b) => b.rating - a.rating).slice(0,6),
+      "🏆 <strong>Top-rated burger spots</strong> in Islamabad:");
   }
-
   if (/list|all|every|show all/i.test(q)) {
-    return buildList(restaurants.sort((a, b) => b.rating - a.rating),
+    return buildList([...restaurants].sort((a,b) => b.rating - a.rating),
       `📋 All <strong>${restaurants.length} burger restaurants</strong> in our database:`);
   }
-
   if (/review|rating|rated/i.test(q)) {
-    const top = [...restaurants].sort((a, b) => b.rating - a.rating).slice(0, 5);
-    return buildList(top, "⭐ <strong>Highest-rated</strong> burger restaurants by customer reviews:");
+    return buildList([...restaurants].sort((a,b) => b.rating - a.rating).slice(0,5),
+      "⭐ <strong>Highest-rated</strong> burger restaurants:");
   }
-
   if (/hello|hi|hey|how are|what can/i.test(q)) {
-    return `<p>Hey there! 👋 I'm your Islamabad Burger Guide. I can help you find:</p>
+    return `<p>Hey there! 👋 I'm your Islamabad Burger Guide. Ask me about:</p>
     <ul style="margin-top:10px;padding-left:18px;line-height:2;">
-      <li>Top-rated burger spots in Islamabad</li>
+      <li>Top-rated spots in Islamabad</li>
       <li>Burgers by area (F-7, Blue Area, DHA, Gulberg…)</li>
-      <li>Chicken, beef, desi, or gourmet burgers</li>
-      <li>Budget-friendly or premium options</li>
-      <li>Reviews for specific restaurants</li>
+      <li>Chicken, beef, desi, or gourmet options</li>
+      <li>Budget or premium picks</li>
+      <li>Reviews for a specific restaurant</li>
     </ul>
-    <p style="margin-top:10px;color:#8e8ea0;font-size:13px;">Just ask in plain English — like "best smash burgers" or "cheap burgers near me".</p>`;
+    <p style="margin-top:10px;color:#777;font-size:13px;">Just ask naturally — like "best smash burgers" or "cheap burgers in F-10".</p>`;
   }
 
-  // Fallback
-  const random = [...restaurants].sort(() => Math.random() - 0.5).slice(0, 3);
-  return `<p style="margin-bottom:12px">I didn't quite catch that 🤔 — but here are some popular picks you might enjoy:</p>` + buildCards(random);
+  const random = [...restaurants].sort(() => Math.random() - 0.5).slice(0,3);
+  return `<p style="margin-bottom:12px">Didn't quite catch that 🤔 — here are some popular picks:</p>` + buildCards(random);
 }
 
 // ─── Card Builders ────────────────────────────────────────────────────────────
@@ -640,46 +594,100 @@ function buildCard(r) {
   </div>`;
 }
 
-function buildCards(list) {
-  return list.map(buildCard).join("");
-}
+function buildCards(list) { return list.map(buildCard).join(""); }
+function buildList(list, heading) { return `<p style="margin-bottom:12px">${heading}</p>` + buildCards(list); }
+function buildSingle(r, heading) { return `<p style="margin-bottom:12px">${heading}</p>` + buildCard(r); }
 
-function buildList(list, heading) {
-  return `<p style="margin-bottom:12px">${heading}</p>` + buildCards(list);
-}
+// ─── Conversation State ───────────────────────────────────────────────────────
+let conversations = [];
+let activeConvId = null;
 
-function buildSingle(r, heading) {
-  return `<p style="margin-bottom:12px">${heading}</p>` + buildCard(r);
-}
-
-// ─── Chat Logic ───────────────────────────────────────────────────────────────
 const chatWindow = document.getElementById("chat-window");
 const input = document.getElementById("user-input");
 const sendBtn = document.getElementById("send-btn");
-let welcomeShown = true;
 
-function hideWelcome() {
-  if (welcomeShown) {
-    document.getElementById("welcome").style.display = "none";
-    welcomeShown = false;
+function esc(str) {
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function showWelcomeScreen() {
+  chatWindow.innerHTML = `
+    <div id="welcome">
+      <div class="logo">🍔</div>
+      <h2>Find the best burgers in Islamabad</h2>
+      <p>Ask me anything about burger joints, reviews, locations, and more.</p>
+      <div class="suggestions">
+        <button class="suggestion-btn" onclick="ask(this.dataset.q)" data-q="What are the top burger places in Islamabad?">
+          <span class="emoji">🏆</span>Top burger places in Islamabad
+        </button>
+        <button class="suggestion-btn" onclick="ask(this.dataset.q)" data-q="Best burgers in F-7?">
+          <span class="emoji">📍</span>Best burgers in F-7
+        </button>
+        <button class="suggestion-btn" onclick="ask(this.dataset.q)" data-q="Show me chicken burger options">
+          <span class="emoji">🐔</span>Chicken burger options
+        </button>
+        <button class="suggestion-btn" onclick="ask(this.dataset.q)" data-q="What are the cheapest burger deals?">
+          <span class="emoji">💸</span>Cheapest burger deals
+        </button>
+      </div>
+    </div>`;
+}
+
+function newConversation() {
+  const id = Date.now();
+  conversations.unshift({ id, title: "New conversation", messages: [] });
+  loadConversation(id);
+}
+
+function loadConversation(id) {
+  activeConvId = id;
+  const conv = conversations.find(c => c.id === id);
+  chatWindow.innerHTML = "";
+
+  if (!conv || conv.messages.length === 0) {
+    showWelcomeScreen();
+  } else {
+    for (const msg of conv.messages) {
+      renderMessage(msg.role, msg.html);
+    }
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  }
+
+  renderSidebar();
+  input.focus();
+}
+
+function renderSidebar() {
+  const list = document.getElementById("conv-list");
+  list.innerHTML = "";
+  for (const conv of conversations) {
+    const item = document.createElement("div");
+    item.className = "conv-item" + (conv.id === activeConvId ? " active" : "");
+    item.innerHTML = `<span class="ci-icon">💬</span><span class="ci-title">${esc(conv.title)}</span>`;
+    item.onclick = () => loadConversation(conv.id);
+    list.appendChild(item);
   }
 }
 
-function appendMessage(role, html) {
+function renderMessage(role, html) {
   const row = document.createElement("div");
   row.className = `message-row ${role}`;
-
-  const avatar = document.createElement("div");
-  avatar.className = "avatar";
-  avatar.textContent = role === "bot" ? "🍔" : "👤";
-
-  const bubble = document.createElement("div");
-  bubble.className = "bubble";
-  bubble.innerHTML = html;
-
-  row.appendChild(avatar);
-  row.appendChild(bubble);
+  row.innerHTML = `<div class="avatar">${role === "bot" ? "🍔" : "👤"}</div><div class="bubble">${html}</div>`;
   chatWindow.appendChild(row);
+}
+
+function appendMessage(role, html) {
+  const conv = conversations.find(c => c.id === activeConvId);
+  if (conv) {
+    conv.messages.push({ role, html });
+    if (role === "user" && conv.title === "New conversation") {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html;
+      conv.title = (tmp.textContent || "").trim().slice(0, 42) || "New conversation";
+      renderSidebar();
+    }
+  }
+  renderMessage(role, html);
   chatWindow.scrollTop = chatWindow.scrollHeight;
 }
 
@@ -687,13 +695,7 @@ function showTyping() {
   const row = document.createElement("div");
   row.className = "message-row bot";
   row.id = "typing-row";
-  row.innerHTML = `
-    <div class="avatar">🍔</div>
-    <div class="bubble">
-      <div class="typing-indicator">
-        <span></span><span></span><span></span>
-      </div>
-    </div>`;
+  row.innerHTML = `<div class="avatar">🍔</div><div class="bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
   chatWindow.appendChild(row);
   chatWindow.scrollTop = chatWindow.scrollHeight;
 }
@@ -707,8 +709,10 @@ function sendMessage() {
   const text = input.value.trim();
   if (!text) return;
 
-  hideWelcome();
-  appendMessage("user", `<p>${text}</p>`);
+  const welcome = document.getElementById("welcome");
+  if (welcome) welcome.remove();
+
+  appendMessage("user", `<p>${esc(text)}</p>`);
   input.value = "";
   input.style.height = "auto";
   sendBtn.disabled = true;
@@ -716,30 +720,25 @@ function sendMessage() {
   showTyping();
   setTimeout(() => {
     removeTyping();
-    const resp = getResponse(text);
-    appendMessage("bot", resp);
+    appendMessage("bot", getResponse(text));
     sendBtn.disabled = false;
     input.focus();
   }, 700 + Math.random() * 400);
 }
 
-function ask(q) {
-  input.value = q;
-  sendMessage();
-}
+function ask(q) { input.value = q; sendMessage(); }
 
-// Auto-resize textarea
 input.addEventListener("input", () => {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 140) + "px";
 });
 
 input.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey) {
-    e.preventDefault();
-    sendMessage();
-  }
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
 });
+
+// Boot
+newConversation();
 </script>
 </body>
 </html>
